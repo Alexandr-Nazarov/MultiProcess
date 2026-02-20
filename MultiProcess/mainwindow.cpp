@@ -45,7 +45,7 @@ void MainWindow::connections(){
     //обмен данными с дочерним
     connect (prWthChild_, &QProcess::readyReadStandardOutput, this, &MainWindow::onReadyReadStandardOutput);
     connect (ui->sendToChild, &QPushButton::clicked, this, &MainWindow::sendToChild);
-    //connect (ui->sendToClStr, &QPushButton::clicked, this, &MainWindow::sendToChildStr);  // ???
+    connect (ui->sendToClStr, &QPushButton::clicked, this, &MainWindow::sendToChildStr);
 
     //разделяемая память
     connect (ui->createShMem, &QPushButton::clicked, this, &MainWindow::createShMemory);
@@ -209,8 +209,12 @@ void MainWindow::sendToChildStr()
     QString str = ui->sendEditStr->text() + '\n';  // !!! "\n"
     QByteArray bArr = str.toUtf8();
 
-    char *d = bArr.data();
-    prWthChild_->write(d, bArr.size());
+    const char *ch = bArr.data();
+    int num = strlen(ch);
+
+    prWthChild_->write(reinterpret_cast<char*>(&num), sizeof(num));
+
+    prWthChild_->write(ch, bArr.size());
 }
 
 //-------------------------------------------------------------------

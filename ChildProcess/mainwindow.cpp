@@ -86,8 +86,12 @@ void MainWindow::receiveStrFromParentProcess()
 
     if (!b) return;
 
-    //дальше ???
-
+    int size;
+    file.read(reinterpret_cast<char*>(&size), sizeof(size));
+    char* str = new char[size + 1];
+    file.read(str, size);
+    str[size] = '\0';
+    ui->reseiveEditStr->setText(QString::fromUtf8(str));
 }
 
 //-------------------------------------------------------------------
